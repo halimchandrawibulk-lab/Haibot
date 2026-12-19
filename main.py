@@ -55,11 +55,19 @@ async def get_user_id(authorization: Optional[str]) -> str:
 
 
 # ---------- Database (lewat Supabase REST). Selalu difilter per user_id ----------
+
 async def count_today(c: httpx.AsyncClient, user_id: str) -> int:
-    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = datetime.now(timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+
     r = await c.get(
         f"{SUPABASE_URL}/rest/v1/messages",
-        headers={**DB_HEADERS, "Prefer": "count=exact", "Range": "0-0"},
+        headers={
+            **DB_HEADERS,
+            "Prefer": "count=exact",
+            "Range": "0-0",
+        },
         params={
             "select": "id",
             "user_id": f"eq.{user_id}",
@@ -67,8 +75,16 @@ async def count_today(c: httpx.AsyncClient, user_id: str) -> int:
             "created_at": f"gte.{start.isoformat()}",
         },
     )
-    r.raise_for_status()
+
+    if r.status_code != 200:
+        print("SUPABASE COUNT ERROR:", r.status_code, r.text)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Supabase COUNT ERROR: {r.text[:500]}"
+        )
+
     return int(r.headers.get("content-range", "*/0").split("/")[-1])
+
 
 
 async def load_history(c: httpx.AsyncClient, user_id: str) -> list:
