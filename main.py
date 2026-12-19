@@ -76,11 +76,11 @@ async def count_today(c: httpx.AsyncClient, user_id: str) -> int:
         },
     )
 
-    if r.status_code != 200:
+    if r.status_code not in (200, 206):
         print("SUPABASE COUNT ERROR:", r.status_code, r.text)
         raise HTTPException(
             status_code=500,
-            detail=f"Supabase COUNT ERROR: {r.text[:500]}"
+            detail=f"SUPABASE COUNT ERROR: {r.text[:500]}"
         )
 
     return int(r.headers.get("content-range", "*/0").split("/")[-1])
