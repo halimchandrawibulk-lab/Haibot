@@ -136,11 +136,11 @@ async def ask_gemini(c: httpx.AsyncClient, history: list, message: str) -> str:
         json={"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents},
     )
     if r.status_code != 200:
-    print("GEMINI ERROR:", r.status_code, r.text)
-    raise HTTPException(
-        status_code=502,
-        detail=f"Gemini error {r.status_code}: {r.text[:500]}"
-    )
+        print("GEMINI ERROR:", r.status_code, r.text)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Gemini error {r.status_code}: {r.text[:500]}"
+        )
     try:
         parts = r.json()["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts)
